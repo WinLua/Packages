@@ -7,6 +7,7 @@ package("torch-n")
     add_urls("https://github.com/WinLua/Torch-N/releases/download/v$(version)/torch-n-$(version).tar.gz", {alias = "release"})
     add_versions("tag:0.4.0", "d99bdd440ee4a1fe344b1f34c8f2ab76ab47edfe62c19f7af6976a8cd132d389")
     add_versions("release:0.6.0", "4b4f472117b9984baa61eb217b007cb681087fc8521e64302e8fa40b44dfed5d")
+    add_versions("release:0.7.0", "6109d3c94ded53d26a25c0217d30edfde47ae923ded094a0f3e550c8a2131e40")
     add_configs("runtime", {description = "Embedded Lua ABI", type = "string", default = "lua55", values = {"lua55", "luajit"}})
 
     add_configs("cuda", {description = "Absolute CUDA toolkit directory", type = "string", default = ""})
@@ -30,7 +31,7 @@ package("torch-n")
         local runtime = package:config("runtime")
         local cuda, cudnn = package:config("cuda"), package:config("cudnn")
         local resnet18 = package:config("resnet18")
-        if package:version_str() == "0.6.0" then
+        if package:version_str() ~= "0.4.0" then
             assert((cuda == "") == (cudnn == ""), "Provide both cuda and cudnn for Sol-N CUDA")
             assert(cuda == "" or package:is_plat("linux"), "CUDA requires Linux x86-64")
             assert(not resnet18 or cuda ~= "", "The ResNet-18 provider requires CUDA and cuDNN")
