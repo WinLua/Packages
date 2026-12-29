@@ -20,6 +20,47 @@ xrepo env -b "winlua.core 5.5.1" shell
 
 For local testing, XMake's `private.xrepo` task accepts `--includes=/absolute/path/to/recipe.lua` with the package file.
 
+## WinLua SDK and LuaRocks
+
+The `winlua` SDK installs shared Lua 5.5.1, `luac`, Lua headers and link
+libraries, LuaRocks 3.13.0, and a small native module example. Activate it
+through Xrepo to use the matching interpreter and package paths. Native
+macOS and Linux builds use the host compiler.
+
+```sh
+xrepo install -y winlua
+xrepo env -b winlua shell
+```
+
+On clean Windows, download [bootstrap/winlua.lua](bootstrap/winlua.lua)
+from this repository. Pass it to Xrepo so dependency resolution can run
+before there is a C compiler. This installs the same SDK using the pinned
+upstream LLVM-MinGW UCRT toolchain. The named shell uses the corresponding
+compiler defaults for Xmake configuration, Xrepo installs, and LuaRocks.
+
+```bat
+xrepo install -y bootstrap\winlua.lua
+xrepo env --add bootstrap\winlua.lua
+xrepo env -b winlua shell
+```
+
+LuaRocks uses a per-user tree keyed by the Lua ABI, host architecture, and
+compiler. Copy the example from `WINLUA_EXAMPLES` into a writable folder.
+Run `xmake` to build the example, or run
+`luarocks make winlua-hello-0.1-1.rockspec` and then
+`lua -e "assert(require('hello') == 'hello from WinLua')"`.
+
+For a Windows build from macOS or Linux, pass
+[bootstrap/windows-cross.lua](bootstrap/windows-cross.lua) to
+`xrepo install`. Set `WINLUA_WINDOWS_ARCH` to `arm64` for an ARM64 target.
+The default is `x86_64`. Xrepo selects the LLVM-MinGW archive for the build
+host. Xmake uses it to compile the Windows Lua runtime and tools.
+
+The Lua recipes can build from source. Use Xrepo's `--build` option to
+require a source build and `--force` to rebuild an existing installation.
+The LLVM-MinGW bootstrap always uses a checksum-pinned upstream toolchain
+archive. Separate prebuilt WinLua SDK artifacts require platform acceptance.
+
 ## Infrastructure controller
 
 After registering the repository, use the [Infra project guide](https://github.com/WinLua/Infra/tree/v0.1.0) to configure your hosts.
