@@ -61,6 +61,21 @@ require a source build and `--force` to rebuild an existing installation.
 The LLVM-MinGW bootstrap always uses a checksum-pinned upstream toolchain
 archive. Separate prebuilt WinLua SDK artifacts require platform acceptance.
 
+## LuaPersist SDK
+
+After registering WinLua Packages, install the LuaPersist SDK and its opt-in
+workload tuner.
+
+```sh
+xrepo install -y winlua.lua-persist
+xrepo env -b winlua.lua-persist lua -e 'assert(require("persist.tuner").new)'
+```
+
+The recipe pins a LuaPersist source commit. The package includes the memory
+and file providers. Build the matching native LuaPersist adapter separately
+to run offline in-place index maintenance.
+See the [LuaPersist repository](https://github.com/WinLua/lua-persist).
+
 ## Infrastructure controller
 
 After registering the repository, use the [Infra project guide](https://github.com/WinLua/Infra/tree/v0.1.0) to configure your hosts.
