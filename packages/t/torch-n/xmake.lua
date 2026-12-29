@@ -1,19 +1,48 @@
 package("torch-n")
     set_kind("binary")
     set_homepage("https://github.com/WinLua/Torch-N")
-    set_description("Torch-N CPU runtime with an embedded Lua interpreter")
-    add_urls("https://github.com/WinLua/Torch-N/archive/refs/tags/v$(version).tar.gz")
-    add_versions("0.4.0", "d99bdd440ee4a1fe344b1f34c8f2ab76ab47edfe62c19f7af6976a8cd132d389")
+    set_description("Torch-N runtime with an embedded Lua interpreter")
+    set_license("BSD-3-Clause")
+    add_urls("https://github.com/WinLua/Torch-N/archive/refs/tags/v$(version).tar.gz", {alias = "tag"})
+    add_urls("https://github.com/WinLua/Torch-N/releases/download/v$(version)/torch-n-$(version).tar.gz", {alias = "release"})
+    add_versions("tag:0.4.0", "d99bdd440ee4a1fe344b1f34c8f2ab76ab47edfe62c19f7af6976a8cd132d389")
+    add_versions("release:0.6.0", "4b4f472117b9984baa61eb217b007cb681087fc8521e64302e8fa40b44dfed5d")
     add_configs("runtime", {description = "Embedded Lua ABI", type = "string", default = "lua55", values = {"lua55", "luajit"}})
+
+    add_configs("cuda", {description = "Absolute CUDA toolkit directory", type = "string", default = ""})
+    add_configs("cudnn", {description = "Absolute cuDNN 9 SDK directory", type = "string", default = ""})
+    add_configs("resnet18", {description = "Build the dedicated cuDNN ResNet-18 provider", default = false, type = "boolean"})
 
     on_load(function (package)
         package:addenv("PATH", "bin")
-        package:addenv("TORCH_N_ROOT", package:installdir("share", "torch-n"))
+        local root = package:installdir("share", "torch-n")
+        package:addenv("TORCH_N_ROOT", root)
+        if package:version_str() ~= "0.4.0" then
+            package:addenv("TORCH_N_MODULES", root)
+            if package:config("resnet18") then
+                package:addenv("TORCH_N_RESNET18", package:installdir("lib", "torch-n", "libtorch-n-resnet18.so"))
+            end
+        end
     end)
 
-    on_install("macosx", function (package)
-        assert(package:is_arch("arm64") and not package:is_cross(), "Torch-N currently uses the native Apple Silicon release build")
+    on_install("macosx|arm64", "linux|x86_64", function (package)
+        assert(not package:is_cross(), "Torch-N requires a native build")
         local runtime = package:config("runtime")
+        local cuda, cudnn = package:config("cuda"), package:config("cudnn")
+        local resnet18 = package:config("resnet18")
+        if package:version_str() == "0.6.0" then
+            assert((cuda == "") == (cudnn == ""), "Provide both cuda and cudnn for Sol-N CUDA")
+            assert(cuda == "" or package:is_plat("linux"), "CUDA requires Linux x86-64")
+            assert(not resnet18 or cuda ~= "", "The ResNet-18 provider requires CUDA and cuDNN")
+            local arguments = {"package-runtime", "-P", os.curdir(),
+                "--prefix=" .. package:installdir(), "--runtime=" .. runtime}
+            if cuda ~= "" then table.join2(arguments, {"--sol-cuda=" .. cuda, "--sol-cudnn=" .. cudnn}) end
+            if resnet18 then table.insert(arguments, "--resnet18") end
+            os.vrunv(os.programfile(), arguments)
+            return
+        end
+        assert(package:is_plat("macosx"), "Torch-N 0.4.0 requires Apple Silicon")
+        assert(cuda == "" and cudnn == "" and not resnet18, "Torch-N 0.4.0 is CPU-only")
         os.mkdir(".local")
         os.vrunv(os.programfile(), {"prototype", "--runtime=" .. runtime, "--target=mac", "--blas=accelerate"})
         local stage = path.join("dist", "mac-" .. runtime .. "-accelerate")
@@ -39,7 +68,42 @@ exec ./thlua "$@"
 
     on_test(function (package)
         local root = package:installdir("share", "torch-n")
-        os.vrunv(path.join(root, "thlua"), {"runtime.lua", package:config("runtime")}, {curdir = root})
-        os.vrunv(path.join(root, "thlua"), {"tensors.lua"}, {curdir = root})
+        if package:version_str() == "0.4.0" then
+            os.vrunv(path.join(root, "thlua"), {"runtime.lua", package:config("runtime")}, {curdir = root})
+            os.vrunv(path.join(root, "thlua"), {"tensors.lua"}, {curdir = root})
+            return
+        end
+        local launcher = package:installdir("bin", "torch-n")
+        local scratch = os.tmpfile()
+        os.mkdir(scratch)
+        local options = {curdir = scratch}
+        local backend = package:is_plat("linux") and "openblas" or "accelerate"
+        local training = path.join(root, "package_runtime.lua")
+        local licenses = package:installdir("share", "licenses", "torch-n")
+        assert(os.isfile(path.join(licenses, "Torch-N.txt")), "Missing Torch-N license")
+        local lua_license = package:config("runtime") == "lua55" and "Lua.html" or "LuaJIT.txt"
+        assert(os.isfile(path.join(licenses, lua_license)), "Missing Lua runtime license")
+        if package:is_plat("linux") then
+            assert(os.isfile(path.join(licenses, "OpenBLAS.txt")), "Missing OpenBLAS license")
+        end
+        try {
+            function ()
+                os.vrunv(launcher, {path.join(root, "runtime.lua"), package:config("runtime")}, options)
+                assert(os.iorunv(launcher, {"--blas"}, options):trim() == backend, "Wrong installed BLAS backend")
+                os.vrunv(launcher, {training, "train", "check.weights"}, options)
+                os.vrunv(launcher, {training, "infer", "check.weights"}, options)
+            end,
+            finally {function (ok, failure)
+                os.tryrm(scratch)
+                assert(ok, failure)
+            end}
+        }
+        if package:config("cuda") ~= "" then
+            assert(os.isfile(path.join(root, "cuda_conv.lua")), "Missing CUDA regression script")
+        end
+        if package:config("resnet18") then
+            assert(os.isfile(package:installdir("lib", "torch-n", "libtorch-n-resnet18.so")),
+                "Missing ResNet-18 provider")
+        end
     end)
 package_end()

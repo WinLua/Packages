@@ -108,17 +108,24 @@ Supported target identifiers are linux-x64, linux-arm64, windows-x64, windows-ar
 | `winlua.build 0.1.0` | `winlua-build`, XMake target build and test support, and reusable platform and receipt modules. |
 | `winlua.sbom 0.2.1` | `winlua-sbom` for CycloneDX inventories from build receipts. Syft, Grype, and the optional CycloneDX CLI validator are separate executables. |
 | `sol-n 0.1.1` | C++ binding headers from the pinned Sol-N snapshot. Choose Lua 5.5.1 (default), LuaJIT, or application-provided Lua. |
-| `torch-n 0.4.0` | CPU `torch-n` runner and its standard Lua modules. The recipe uses the native Apple Silicon release build and Accelerate. |
-| `torch-n.training 0.4.0` | `torch-n-training` for MNIST training, resume and evaluation, CNN training and profiling, and CPU benchmarks. Depends on Torch-N with the same embedded runtime. |
+| `torch-n 0.6.0` | Torch-N runtime for Apple Silicon with Accelerate and Linux x86-64 with OpenBLAS. Lua 5.5.1 is the default, with LuaJIT and Linux Sol-N CUDA options. |
+| `torch-n.training 0.6.0` | `torch-n-training` for MNIST training, resume and evaluation, CNN training and profiling, and CPU benchmarks. Depends on Torch-N with the same embedded runtime. |
 
-On Apple Silicon, install the packages you need after registering WinLua:
+Install the Torch-N runtime on Apple Silicon or Linux x86-64 after registering WinLua. See the [Torch-N install guide](https://github.com/WinLua/Torch-N/blob/v0.6.0/XREPO.md) for LuaJIT and CUDA options.
+
+```sh
+xrepo install -y 'torch-n 0.6.0'
+xrepo env -b 'torch-n 0.6.0' torch-n --version
+```
+
+Install the training launcher and use the build and inventory tools as follows:
 
 ```sh
 xrepo install -y 'winlua.build 0.1.0' 'winlua.sbom 0.2.1'
-xrepo install -y 'sol-n 0.1.1' 'torch-n.training 0.4.0'
+xrepo install -y 'sol-n 0.1.1' 'torch-n.training 0.6.0'
 xrepo env -b 'winlua.build 0.1.0' winlua-build TARGET
 xrepo env -b 'winlua.sbom 0.2.1' winlua-sbom help
-xrepo env -b 'torch-n.training 0.4.0' torch-n-training mnist /path/to/idx-data train 1
+xrepo env -b 'torch-n.training 0.6.0' torch-n-training mnist /path/to/idx-data train 1
 ```
 
 Run `winlua-build` from an XMake project with tests registered for the target.
@@ -129,15 +136,14 @@ for the archives and checksums.
 Supply a writable dataset directory containing the four uncompressed MNIST
 IDX files. Training writes checkpoints and evaluation outputs there.
 `torch-n-training benchmark` uses `TORCH_PYTHON` or `python3`. Pass
-`--no-pytorch` to benchmark the Torch-N runner alone. The initial packages
-were exercised on Apple Silicon.
+`--no-pytorch` to benchmark the Torch-N runner alone. The launcher uses the same embedded runtime as its Torch-N dependency.
 
 To choose the LuaJIT variant, install with
-`xrepo install -y -f 'runtime="luajit"' 'torch-n.training 0.4.0'` and bind the
+`xrepo install -y -f 'runtime="luajit"' 'torch-n.training 0.6.0'` and bind the
 same runtime configuration in the consuming XMake project:
 
 ```lua
-add_requires("torch-n.training 0.4.0", {configs = {runtime = "luajit"}})
+add_requires("torch-n.training 0.6.0", {configs = {runtime = "luajit"}})
 ```
 
 Use `-f 'lua="luajit"'` or `-f 'lua="none"'` with Sol-N to choose its
