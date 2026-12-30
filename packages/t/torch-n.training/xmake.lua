@@ -8,7 +8,8 @@ package("torch-n.training")
     add_versions("tag:0.4.0", "d99bdd440ee4a1fe344b1f34c8f2ab76ab47edfe62c19f7af6976a8cd132d389")
     add_versions("release:0.6.0", "4b4f472117b9984baa61eb217b007cb681087fc8521e64302e8fa40b44dfed5d")
     add_versions("release:0.7.0", "6109d3c94ded53d26a25c0217d30edfde47ae923ded094a0f3e550c8a2131e40")
-    -- XMake's latest selector includes prereleases. Keep stable installs on 0.7.0.
+    add_versions("release:0.8.0", "11b0d88bb76964153bc21af69d9102f27cbc8d11f688e1896e505214941848f4")
+    -- Expose prereleases only for explicit opt-in.
     if os.getenv("WINLUA_TORCH_N_RC") == "1" then
         add_versions("release:0.8.0-rc.1", "4cb5f3670a83ed9f1c23fceec7be5828bab7120a7a173a77f551f702f29a8d43")
         add_versions("release:0.8.0-rc.2", "ea1a9b0dc8f8dedbf053f90d1bda8184e234862d56a9c492c42e52d69af9e897")
