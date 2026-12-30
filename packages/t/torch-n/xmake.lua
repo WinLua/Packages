@@ -12,6 +12,7 @@ package("torch-n")
     if os.getenv("WINLUA_TORCH_N_RC") == "1" then
         add_versions("release:0.8.0-rc.1", "4cb5f3670a83ed9f1c23fceec7be5828bab7120a7a173a77f551f702f29a8d43")
         add_versions("release:0.8.0-rc.2", "ea1a9b0dc8f8dedbf053f90d1bda8184e234862d56a9c492c42e52d69af9e897")
+        add_versions("release:0.8.0-rc.3", "a6f87dacf4ec6f61d850be82ce53edb350069fe0ba3fefa7aa01966ccb36f7cd")
     end
     add_configs("runtime", {description = "Embedded Lua ABI", type = "string", default = "lua55", values = {"lua55", "luajit"}})
 
@@ -42,7 +43,7 @@ package("torch-n")
             assert(not resnet18 or cuda ~= "", "The ResNet-18 provider requires CUDA and cuDNN")
             local arguments = {"package-runtime", "-P", os.curdir(),
                 "--prefix=" .. package:installdir(), "--runtime=" .. runtime}
-            if package:version_str() == "0.8.0-rc.1" or package:version_str() == "0.8.0-rc.2" then
+            if package:version_str():startswith("0.8.0-rc.") then
                 table.insert(arguments, "--host-cxx=cxx23")
             end
             if cuda ~= "" then table.join2(arguments, {"--sol-cuda=" .. cuda, "--sol-cudnn=" .. cudnn}) end
