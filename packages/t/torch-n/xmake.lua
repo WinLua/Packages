@@ -11,6 +11,7 @@ package("torch-n")
     -- XMake's latest selector includes prereleases. Keep stable installs on 0.7.0.
     if os.getenv("WINLUA_TORCH_N_RC") == "1" then
         add_versions("release:0.8.0-rc.1", "4cb5f3670a83ed9f1c23fceec7be5828bab7120a7a173a77f551f702f29a8d43")
+        add_versions("release:0.8.0-rc.2", "ea1a9b0dc8f8dedbf053f90d1bda8184e234862d56a9c492c42e52d69af9e897")
     end
     add_configs("runtime", {description = "Embedded Lua ABI", type = "string", default = "lua55", values = {"lua55", "luajit"}})
 
@@ -41,7 +42,9 @@ package("torch-n")
             assert(not resnet18 or cuda ~= "", "The ResNet-18 provider requires CUDA and cuDNN")
             local arguments = {"package-runtime", "-P", os.curdir(),
                 "--prefix=" .. package:installdir(), "--runtime=" .. runtime}
-            if package:version_str() == "0.8.0-rc.1" then table.insert(arguments, "--host-cxx=cxx23") end
+            if package:version_str() == "0.8.0-rc.1" or package:version_str() == "0.8.0-rc.2" then
+                table.insert(arguments, "--host-cxx=cxx23")
+            end
             if cuda ~= "" then table.join2(arguments, {"--sol-cuda=" .. cuda, "--sol-cudnn=" .. cudnn}) end
             if resnet18 then table.insert(arguments, "--resnet18") end
             os.vrunv(os.programfile(), arguments)

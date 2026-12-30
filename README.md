@@ -118,22 +118,22 @@ xrepo install -y 'torch-n 0.7.0'
 xrepo env -b 'torch-n 0.7.0' torch-n --version
 ```
 
-**GPU test candidate** · [Torch-N 0.8.0-rc.1](https://github.com/WinLua/Torch-N/releases/tag/v0.8.0-rc.1)
+**CPU and GPU test candidate** · [Torch-N 0.8.0-rc.2](https://github.com/WinLua/Torch-N/releases/tag/v0.8.0-rc.2)
 is opt-in for both packages. Refresh the WinLua registry first. Set the flag
 only on candidate commands, including any corresponding `xrepo env` calls.
-Ordinary installs stay on 0.7.0. On Linux x86-64 with SM 8.9, set
+RC2 adds automatic CPU prediction workspaces and threaded OpenBLAS checks. RC1 remains available by explicit version with the same flag. Ordinary installs stay on 0.7.0. On Linux x86-64 with SM 8.9, set
 `CUDA_SDK` and `CUDNN_SDK` to absolute toolkit and cuDNN 9 paths.
 
 ```sh
 for vm in lua55 luajit; do
-    WINLUA_TORCH_N_RC=1 xrepo install -y -f "runtime='$vm',cuda='$CUDA_SDK',cudnn='$CUDNN_SDK',resnet18=true" 'torch-n 0.8.0-rc.1'
+    WINLUA_TORCH_N_RC=1 xrepo install -y -f "runtime='$vm',cuda='$CUDA_SDK',cudnn='$CUDNN_SDK',resnet18=true" 'torch-n 0.8.0-rc.2'
 done
 ```
 
 The optional CPU training launcher pulls the matching CPU runtime.
 
 ```sh
-WINLUA_TORCH_N_RC=1 xrepo install -y 'torch-n.training 0.8.0-rc.1'
+WINLUA_TORCH_N_RC=1 xrepo install -y 'torch-n.training 0.8.0-rc.2'
 ```
 
 Install the training launcher and use the build and inventory tools as follows:

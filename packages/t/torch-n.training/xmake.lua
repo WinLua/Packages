@@ -11,6 +11,7 @@ package("torch-n.training")
     -- XMake's latest selector includes prereleases. Keep stable installs on 0.7.0.
     if os.getenv("WINLUA_TORCH_N_RC") == "1" then
         add_versions("release:0.8.0-rc.1", "4cb5f3670a83ed9f1c23fceec7be5828bab7120a7a173a77f551f702f29a8d43")
+        add_versions("release:0.8.0-rc.2", "ea1a9b0dc8f8dedbf053f90d1bda8184e234862d56a9c492c42e52d69af9e897")
     end
     add_configs("runtime", {description = "Embedded Lua ABI", type = "string", default = "lua55", values = {"lua55", "luajit"}})
 
