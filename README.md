@@ -87,6 +87,39 @@ xrepo env -b "winlua.infra 0.1.0" infra --version
 
 The controller depends on winlua.core 5.5.1. It uses OpenSSH for host operations and requires OpenTofu on PATH for stack validation and provider plans.
 
+## cqueues-n
+
+Install the Lua 5.5 module and its pinned dependencies with
+`xrepo install -y "cqueues-n 0.1.0"`. The recipe defaults to the pinned
+Git commit. For an offline source build, create the exact Git archive from
+an existing cqueues-n checkout and set its absolute path before installing.
+
+```sh
+git -C /path/to/cqueues-n archive --format=tar --prefix=cqueues-n-0.1.0/ \
+  988aec63497cedae24fae07c1865cb3319092697 > /absolute/path/cqueues-n-0.1.0.tar
+export WINLUA_CQUEUES_SOURCE_ARCHIVE=/absolute/path/cqueues-n-0.1.0.tar
+xrepo install -y "cqueues-n 0.1.0"
+unset WINLUA_CQUEUES_SOURCE_ARCHIVE
+```
+
+For a binary release, set `WINLUA_CQUEUES_BINARY_ARCHIVE` to an HTTPS
+archive URL or absolute local path and `WINLUA_CQUEUES_BINARY_SHA256` to
+its independently verified SHA-256. The archive root must contain
+`cqueues-n-target.txt`, `lib/lua/5.5/cq_native.so` (or `.dll` on
+Windows), and `share/lua/5.5/` with the Lua modules. The target file
+contains `<platform>/<arch>/5.5.1/3.5.7`, for example
+`macosx/arm64/5.5.1/3.5.7`.
+
+```sh
+export WINLUA_CQUEUES_BINARY_ARCHIVE="$CQUEUES_RELEASE_URL"
+export WINLUA_CQUEUES_BINARY_SHA256="$CQUEUES_RELEASE_SHA256"
+xrepo install -y "cqueues-n 0.1.0"
+unset WINLUA_CQUEUES_BINARY_ARCHIVE WINLUA_CQUEUES_BINARY_SHA256
+```
+
+Use only one acquisition method at a time. The selected method and digest
+are included in the Xrepo package configuration.
+
 ## Platforms
 
 Native macOS Apple Silicon and Linux x86-64 / AArch64 are targeted. Tested on macOS Apple Silicon, Ubuntu 24.04 ARM64 (virtualized) and Ubuntu 24.04 x64 (emulated). See the [Infra bootstrap](https://github.com/WinLua/Infra) for the deployment workflow. Windows x64 and ARM64 require separate native validation. The package builds Lua from the official source archive with XMake. A C compiler and platform build tools are required. The recipe does not install system software or require root.
