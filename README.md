@@ -63,15 +63,15 @@ archive. Separate prebuilt WinLua SDK artifacts require platform acceptance.
 
 ## LuaPersist SDK
 
-After registering WinLua Packages, install LuaPersist 0.7.0 with its opt-in
-workload tuner and query advisor.
+After registering WinLua Packages, install LuaPersist 0.8.0 with Persist Query
+and the opt-in workload tuner and query advisor.
 
 ```sh
-xrepo install -y "winlua.lua-persist 0.7.0"
-xrepo env -b "winlua.lua-persist 0.7.0" lua -e 'assert(require("persist.tuner").queryAdvice)'
+xrepo install -y "winlua.lua-persist 0.8.0"
+xrepo env -b "winlua.lua-persist 0.8.0" lua -e 'assert(require("persist.tuner").queryAdvice)'
 ```
 
-The recipe pins the [v0.7.0 source commit](https://github.com/WinLua/lua-persist/releases/tag/v0.7.0). The package includes the memory
+The recipe pins the [v0.8.0 source commit](https://github.com/WinLua/lua-persist/releases/tag/v0.8.0). The package includes the memory
 and file providers. Build the matching native LuaPersist adapter separately
 to run offline in-place index maintenance.
 See the [LuaPersist repository](https://github.com/WinLua/lua-persist).

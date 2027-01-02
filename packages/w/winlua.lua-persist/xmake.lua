@@ -11,6 +11,7 @@ package("winlua.lua-persist")
     add_urls("https://github.com/WinLua/lua-persist.git")
     add_versions("0.6.0+0ce47de", "0ce47de3f9314b9bcf93cbd94a36f84160a1e750")
     add_versions("0.7.0", "4bbd0a679e76640ee5e9552abf949fb62c8c8404")
+    add_versions("0.8.0", "00a765fd58361261cdf3204aed0d8533815f7fc4")
     add_deps("winlua.core 5.5.1")
 
     on_load(function (package)
